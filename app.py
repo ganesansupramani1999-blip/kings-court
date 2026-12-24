@@ -1,9 +1,12 @@
 import streamlit as st
+import html
+from streamlit_autorefresh import st_autorefresh
 import sqlite3, secrets, string, hashlib, json, os, time
 from pathlib import Path
 from contextlib import contextmanager
 
-st.set_page_config(page_title="KING'S COURT", page_icon="♛", layout="centered")
+st.set_page_config(page_title="SRINI'S COURT", page_icon="♛", layout="wide")
+st_autorefresh(interval=2000, limit=None, key="srini_court_live_refresh")
 DB_PATH = Path(os.getenv("DB_PATH", "kings_court.db"))
 CHARS = [
     ("King", 2000), ("Queen", 1000), ("Minister", 800), ("Soldier", 700),
@@ -14,27 +17,27 @@ POINTS = dict(CHARS)
 
 st.markdown("""
 <style>
-.stApp {background: radial-gradient(ellipse at top, #382b18 0%, #11100e 48%); color:#f8f1df;}
-.block-container {max-width:760px;padding-top:2rem}
-h1,h2,h3 {font-family:Georgia,serif!important}
-.hero {text-align:center;padding:1rem 0 1.5rem}
-.crown {font-size:54px;color:#efd38b}
-.brand {font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.3rem);letter-spacing:5px;color:#efd38b}
-.sub {letter-spacing:3px;color:#b9ad94;font-size:11px}
-.panel {background:linear-gradient(145deg,#211e18,#171511);border:1px solid #715a31;border-radius:18px;padding:18px;margin:12px 0}
-.secret {background:radial-gradient(circle at 50% 15%,#5b451f,#19150f 72%);border:1px solid #d8b45c;border-radius:16px;padding:22px;text-align:center}
-.secret .role {font:32px Georgia,serif;color:#f0d58d;letter-spacing:2px}
-.secret .pts {font-size:20px;color:white}
-div.stButton>button {border-radius:10px;border:1px solid #b99248;background:linear-gradient(120deg,#b88c36,#f0d58d);color:#21180b;font-weight:800;min-height:2.7rem}
-div[data-testid="stMetric"] {background:#171511;border:1px solid #514329;padding:10px;border-radius:10px}
-hr {border-color:#514329}
-.smallmuted {color:#b9ad94;font-size:12px}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+.stApp {background:radial-gradient(ellipse at 50% -12%,#4b3718 0%,#17130e 43%,#090909 100%);color:#f7efdc}
+.block-container {max-width:980px;padding-top:1.3rem;padding-bottom:3rem}
+h1,h2,h3 {font-family:'Cinzel',Georgia,serif!important;color:#f1d38b!important}
+.hero {text-align:center;padding:1.1rem 0 1.6rem}
+.crown {font-size:56px;color:#f2d58e;text-shadow:0 0 28px #c99a3b}
+.brand {font-family:'Cinzel',Georgia,serif;font-size:clamp(2.1rem,7vw,3.7rem);font-weight:800;letter-spacing:5px;color:#f3d995;text-shadow:0 4px 24px #9a6d25}
+.sub {letter-spacing:3px;color:#c5b58f;font-size:11px}
+.panel {background:linear-gradient(145deg,rgba(49,40,25,.96),rgba(20,18,14,.98));border:1px solid #8c6b32;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.secret {background:radial-gradient(circle at 50% 10%,#6a4d1c,#21190e 75%);border:1px solid #e1bd68;border-radius:20px;padding:28px;text-align:center;box-shadow:0 0 34px rgba(207,164,76,.13)}
+.secret .role {font:clamp(2rem,6vw,2.8rem) 'Cinzel',Georgia,serif;color:#f5dc9d;letter-spacing:3px}
+.secret .pts {font-size:21px;color:#fff4d6;font-weight:700}
+div.stButton>button {border-radius:12px;border:1px solid #d5ad5b;background:linear-gradient(120deg,#9c7026,#f2d68f);color:#211708;font-weight:800;min-height:2.8rem}
+div.stButton>button:hover {border-color:#fff0bd;box-shadow:0 0 18px rgba(230,190,103,.3);color:#130e06}
+div[data-testid="stMetric"] {background:#211b12;border:1px solid #69512a;padding:12px;border-radius:14px}
+div[data-testid="stTabs"] button {color:#f1d38b}
+.activity {background:#19160f;border-left:3px solid #c79b4d;border-radius:8px;padding:10px 14px;margin:7px 0;color:#f0e5c9}
+hr {border-color:#5a4727}
+footer {visibility:hidden}
 </style>
-<div class="hero">
-<div class="crown">♛</div>
-<div class="brand">KING'S COURT</div>
-<div class="sub">SECRET IDENTITY · MULTIPLAYER GAME</div>
-</div>
+<div class="hero"><div class="crown">♛</div><div class="brand">SRINI'S COURT</div><div class="sub">THE ROYAL SECRET IDENTITY GAME</div></div>
 """, unsafe_allow_html=True)
 
 @contextmanager
@@ -62,7 +65,13 @@ def init_db():
           name TEXT NOT NULL, token_hash TEXT NOT NULL, role TEXT, points INTEGER NOT NULL DEFAULT 0,
           joined_at REAL NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS events(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          room_code TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+          turn_no INTEGER NOT NULL, message TEXT NOT NULL, created_at REAL NOT NULL
+        );
         CREATE INDEX IF NOT EXISTS idx_players_room ON players(room_code);
+        CREATE INDEX IF NOT EXISTS idx_events_room ON events(room_code,id);
         """)
 init_db()
 
@@ -95,6 +104,8 @@ def create_room(name, expected, selected):
                   (code,expected,json.dumps(selected),"lobby",pid,None,1,time.time()))
         c.execute("INSERT INTO players VALUES(?,?,?,?,?,?,?)",
                   (pid,code,name,token_hash(token),None,0,time.time()))
+        c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
+                  (code,0,f"{name} created the court.",time.time()))
     st.session_state.room=code; st.session_state.token=token
 
 def join_room(code,name):
@@ -107,6 +118,8 @@ def join_room(code,name):
         if count>=r["expected"]: raise ValueError("This room is full.")
         c.execute("INSERT INTO players VALUES(?,?,?,?,?,?,?)",
                   (pid,code,name,token_hash(token),None,0,time.time()))
+        c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
+                  (code,0,f"{name} joined the court.",time.time()))
     st.session_state.room=code; st.session_state.token=token
 
 def start_game(code, player):
@@ -123,6 +136,9 @@ def start_game(code, player):
         highest=sorted(roles,key=lambda n:POINTS[n],reverse=True)[0]
         king=c.execute("SELECT id FROM players WHERE room_code=? AND role=?",(code,highest)).fetchone()
         c.execute("UPDATE rooms SET status='active',active_id=?,turn_no=1 WHERE code=?",(king["id"],code))
+        king_name=c.execute("SELECT name FROM players WHERE id=?",(king["id"],)).fetchone()["name"]
+        c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
+                  (code,1,f"The game has begun. {king_name} takes the first turn.",time.time()))
 
 def fetch_state(code, token):
     with db() as c:
@@ -137,7 +153,10 @@ def fetch_state(code, token):
         if r["status"]=="active" and active and active["role"] in order:
             ix=order.index(active["role"])
             if ix+1<len(order): target_role=order[ix+1]
-        return r,me,ps,order,active,target_role
+        events=[dict(x) for x in c.execute(
+            "SELECT * FROM events WHERE room_code=? ORDER BY id DESC LIMIT 30",(code,)
+        ).fetchall()]
+        return r,me,ps,order,active,target_role,events
 
 def guess(code, me, target_id):
     with db() as c:
@@ -156,12 +175,19 @@ def guess(code, me, target_id):
             c.execute("UPDATE players SET points=points+? WHERE id=?",(award,active["id"]))
             if wanted==order[-1]:
                 c.execute("UPDATE rooms SET status='finished',active_id=NULL,turn_no=turn_no+1 WHERE code=?",(code,))
+                event=f"Correct guess! {active['name']} identified {target['name']} and earned {award:,} points. The court is complete."
             else:
                 c.execute("UPDATE rooms SET active_id=?,turn_no=turn_no+1 WHERE code=?",(target["id"],code))
+                event=f"Correct guess! {active['name']} identified {target['name']} and earned {award:,} points. {target['name']} is next."
+            c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
+                      (code,r["turn_no"]+1,event,time.time()))
             return True, f"Correct! You earned {award:,} points."
         c.execute("UPDATE players SET role=CASE WHEN id=? THEN ? WHEN id=? THEN ? ELSE role END WHERE id IN (?,?)",
                   (active["id"],target["role"],target["id"],active["role"],active["id"],target["id"]))
         c.execute("UPDATE rooms SET active_id=?,turn_no=turn_no+1 WHERE code=?",(target["id"],code))
+        event=f"Wrong guess by {active['name']}. Character exchange: {active['name']} ↔ {target['name']}. {target['name']} takes the turn."
+        c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
+                  (code,r["turn_no"]+1,event,time.time()))
         return False, f"Incorrect. You and {target['name']} exchanged characters."
 
 def reset_session():
@@ -169,7 +195,7 @@ def reset_session():
 
 show_notice()
 if "room" not in st.session_state:
-    create_tab, join_tab = st.tabs(["♛ Create room","Join room"])
+    create_tab, join_tab = st.tabs(["♛ Create a court","⚔ Join a court"])
     with create_tab:
         name=st.text_input("Your name",key="host_name",max_chars=24)
         count=st.selectbox("Number of players",range(1,11),index=4)
@@ -180,7 +206,7 @@ if "room" not in st.session_state:
             with cols[i%2]:
                 if st.checkbox(f"{role} — {pts:,} pts",key=f"char_{role}"):
                     selected.append(role)
-        if st.button("Create royal room",use_container_width=True):
+        if st.button("♛ Create SRINI'S COURT",use_container_width=True):
             if not clean_name(name): st.error("Enter your name.")
             elif len(selected)!=count: st.error(f"Select exactly {count} characters. You selected {len(selected)}.")
             else:
@@ -189,7 +215,7 @@ if "room" not in st.session_state:
     with join_tab:
         jname=st.text_input("Your name",key="join_name",max_chars=24)
         code=st.text_input("Room code",max_chars=6).strip().upper()
-        if st.button("Join game",use_container_width=True):
+        if st.button("⚔ Enter the court",use_container_width=True):
             try:
                 if not clean_name(jname): raise ValueError("Enter your name.")
                 join_room(code,clean_name(jname)); st.rerun()
@@ -202,7 +228,7 @@ if not data:
     st.error("Your player session is invalid or this room no longer exists.")
     if st.button("Return to home"): reset_session(); st.rerun()
     st.stop()
-room,me,players,order,active,target_role=data
+room,me,players,order,active,target_role,events=data
 st.markdown('<div class="panel">',unsafe_allow_html=True)
 st.caption("ROOM CODE")
 st.markdown(f"## `{code}`")
@@ -210,12 +236,12 @@ st.caption(f"Share this code with your friends · {len(players)}/{room['expected
 st.markdown('</div>',unsafe_allow_html=True)
 
 if room["status"]=="lobby":
-    st.subheader("Players in the court")
+    st.subheader("♛ The Royal Court")
     for p in players:
         st.write(("♛ " if p["id"]==room["host_id"] else "• ")+p["name"]+(" (You)" if p["id"]==me["id"] else ""))
     st.caption("Selected character order: "+" → ".join(order))
     if me["id"]==room["host_id"]:
-        if st.button("Start game",use_container_width=True):
+        if st.button("👑 Begin the royal game",use_container_width=True):
             try: start_game(code,me); st.rerun()
             except Exception as e: st.error(str(e))
     else: st.info("Waiting for the room creator to start.")
@@ -245,16 +271,23 @@ else:
         st.caption("Keep your character secret. Do not show your screen to other players.")
 
 st.divider()
-st.subheader("Live leaderboard")
+st.subheader("📜 Court Chronicle")
+st.caption("Recent public game events. Secret character identities are never shown here.")
+if events:
+    for ev in events:
+        st.markdown(f'<div class="activity">{html.escape(ev["message"])}</div>', unsafe_allow_html=True)
+else:
+    st.caption("The court is waiting for its first event.")
+
+st.divider()
+st.subheader("🏆 Royal leaderboard")
 for rank,p in enumerate(sorted(players,key=lambda x:(-x["points"],x["joined_at"])),1):
     cols=st.columns([0.7,3,1.5])
     cols[0].write(f"**{rank}.**")
     cols[1].write(p["name"]+(" *(You)*" if p["id"]==me["id"] else ""))
     cols[2].write(f"**{p['points']:,}**")
 st.caption("Only your own secret character is shown to your account. Other players' roles remain private.")
-if st.button("↻ Refresh game",use_container_width=True):
-    st.rerun()
-st.caption("For the latest shared status, refresh this page. Streamlit reruns also update after player actions.")
+st.caption("🟢 Auto-updating every 2 seconds · No manual refresh needed")
 with st.expander("Leave this game"):
     st.warning("Leaving this screen clears your local session. Your player remains in the room until the game ends.")
     if st.button("Return to home"):
