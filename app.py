@@ -72,6 +72,15 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_players_room ON players(room_code);
         CREATE INDEX IF NOT EXISTS idx_events_room ON events(room_code,id);
+        CREATE TABLE IF NOT EXISTS chat_messages(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          room_code TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          player_name TEXT NOT NULL,
+          message TEXT NOT NULL,
+          created_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_chat_room ON chat_messages(room_code,id);
         """)
 init_db()
 
@@ -129,6 +138,8 @@ def start_game(code, player):
         players=c.execute("SELECT id FROM players WHERE room_code=? ORDER BY joined_at",(code,)).fetchall()
         if len(players)!=r["expected"]: raise ValueError(f"Waiting for players: {len(players)}/{r['expected']}.")
         if len(players)<2: raise ValueError("At least 2 players are needed for normal gameplay.")
+        # Every new game starts with a completely fresh chat.
+        c.execute("DELETE FROM chat_messages WHERE room_code=?",(code,))
         roles=json.loads(r["selected"])
         secrets.SystemRandom().shuffle(roles)
         for p,role in zip(players,roles):
@@ -175,6 +186,8 @@ def guess(code, me, target_id):
             c.execute("UPDATE players SET points=points+? WHERE id=?",(award,active["id"]))
             if wanted==order[-1]:
                 c.execute("UPDATE rooms SET status='finished',active_id=NULL,turn_no=turn_no+1 WHERE code=?",(code,))
+                # Chat belongs only to the current game and is erased at completion.
+                c.execute("DELETE FROM chat_messages WHERE room_code=?",(code,))
                 event=f"Correct guess! {active['name']} identified {target['name']} and earned {award:,} points. The court is complete."
             else:
                 c.execute("UPDATE rooms SET active_id=?,turn_no=turn_no+1 WHERE code=?",(target["id"],code))
@@ -189,6 +202,30 @@ def guess(code, me, target_id):
         c.execute("INSERT INTO events(room_code,turn_no,message,created_at) VALUES(?,?,?,?)",
                   (code,r["turn_no"]+1,event,time.time()))
         return False, f"Incorrect. You and {target['name']} exchanged characters."
+
+def send_chat(code, player, message):
+    message = " ".join(message.strip().split())[:500]
+    if not message:
+        raise ValueError("Type a message before sending.")
+    with db() as c:
+        r = room_row(c, code)
+        if not r or r["status"] == "finished":
+            raise ValueError("This game's chat is closed.")
+        # Confirm the sender still belongs to this room.
+        exists = c.execute("SELECT 1 FROM players WHERE id=? AND room_code=?", (player["id"], code)).fetchone()
+        if not exists:
+            raise ValueError("You are no longer a member of this court.")
+        c.execute(
+            "INSERT INTO chat_messages(room_code,player_id,player_name,message,created_at) VALUES(?,?,?,?,?)",
+            (code, player["id"], player["name"], message, time.time())
+        )
+
+def get_chat(code):
+    with db() as c:
+        return [dict(x) for x in c.execute(
+            "SELECT player_name,message,created_at FROM chat_messages WHERE room_code=? ORDER BY id DESC LIMIT 100",
+            (code,)
+        ).fetchall()][::-1]
 
 def reset_session():
     for k in ("room","token","notice"): st.session_state.pop(k,None)
@@ -271,6 +308,33 @@ else:
         st.caption("Keep your character secret. Do not show your screen to other players.")
 
 st.divider()
+st.subheader("💬 Live Court Chat")
+if room["status"] == "finished":
+    st.info("This game's chat history has been deleted. A new game will start with an empty chat.")
+else:
+    with st.form("court_chat_form", clear_on_submit=True):
+        chat_text = st.text_input("Message to all players", max_chars=500, placeholder="Write a message to the court…")
+        send_clicked = st.form_submit_button("Send message", use_container_width=True)
+    if send_clicked:
+        try:
+            send_chat(code, me, chat_text)
+            st.rerun()
+        except Exception as e:
+            st.error(str(e))
+    chat_items = get_chat(code)
+    if chat_items:
+        for item in chat_items:
+            stamp = time.strftime("%H:%M", time.localtime(item["created_at"]))
+            st.markdown(
+                f'<div class="activity"><b>{html.escape(item["player_name"])}</b> '
+                f'<span style="color:#b9a77f;font-size:11px">{stamp}</span><br>'
+                f'{html.escape(item["message"])}</div>',
+                unsafe_allow_html=True
+            )
+    else:
+        st.caption("No messages yet. Start the conversation!")
+
+st.divider()
 st.subheader("📜 Court Chronicle")
 st.caption("Recent public game events. Secret character identities are never shown here.")
 if events:
@@ -287,7 +351,6 @@ for rank,p in enumerate(sorted(players,key=lambda x:(-x["points"],x["joined_at"]
     cols[1].write(p["name"]+(" *(You)*" if p["id"]==me["id"] else ""))
     cols[2].write(f"**{p['points']:,}**")
 st.caption("Only your own secret character is shown to your account. Other players' roles remain private.")
-st.caption("🟢 Auto-updating every 2 seconds · No manual refresh needed")
 with st.expander("Leave this game"):
     st.warning("Leaving this screen clears your local session. Your player remains in the room until the game ends.")
     if st.button("Return to home"):
