@@ -17,27 +17,32 @@ POINTS = dict(CHARS)
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-.stApp {background:radial-gradient(ellipse at 50% -12%,#4b3718 0%,#17130e 43%,#090909 100%);color:#f7efdc}
-.block-container {max-width:980px;padding-top:1.3rem;padding-bottom:3rem}
-h1,h2,h3 {font-family:'Cinzel',Georgia,serif!important;color:#f1d38b!important}
-.hero {text-align:center;padding:1.1rem 0 1.6rem}
-.crown {font-size:56px;color:#f2d58e;text-shadow:0 0 28px #c99a3b}
-.brand {font-family:'Cinzel',Georgia,serif;font-size:clamp(2.1rem,7vw,3.7rem);font-weight:800;letter-spacing:5px;color:#f3d995;text-shadow:0 4px 24px #9a6d25}
-.sub {letter-spacing:3px;color:#c5b58f;font-size:11px}
-.panel {background:linear-gradient(145deg,rgba(49,40,25,.96),rgba(20,18,14,.98));border:1px solid #8c6b32;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 34px rgba(0,0,0,.28)}
-.secret {background:radial-gradient(circle at 50% 10%,#6a4d1c,#21190e 75%);border:1px solid #e1bd68;border-radius:20px;padding:28px;text-align:center;box-shadow:0 0 34px rgba(207,164,76,.13)}
-.secret .role {font:clamp(2rem,6vw,2.8rem) 'Cinzel',Georgia,serif;color:#f5dc9d;letter-spacing:3px}
-.secret .pts {font-size:21px;color:#fff4d6;font-weight:700}
-div.stButton>button {border-radius:12px;border:1px solid #d5ad5b;background:linear-gradient(120deg,#9c7026,#f2d68f);color:#211708;font-weight:800;min-height:2.8rem}
-div.stButton>button:hover {border-color:#fff0bd;box-shadow:0 0 18px rgba(230,190,103,.3);color:#130e06}
-div[data-testid="stMetric"] {background:#211b12;border:1px solid #69512a;padding:12px;border-radius:14px}
-div[data-testid="stTabs"] button {color:#f1d38b}
-.activity {background:#19160f;border-left:3px solid #c79b4d;border-radius:8px;padding:10px 14px;margin:7px 0;color:#f0e5c9}
-hr {border-color:#5a4727}
-footer {visibility:hidden}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--gold:#f4d58d;--gold2:#bd8733;--ink:#100d0a;--panel:#211a12;--muted:#c8b994}
+.stApp{background:radial-gradient(ellipse at 50% -12%,#62451b 0%,#21180f 36%,#090909 100%);color:#f8f0df}
+.block-container{max-width:1120px;padding-top:1rem;padding-bottom:2.5rem}
+h1,h2,h3{font-family:'Cinzel',Georgia,serif!important;color:var(--gold)!important}
+.hero{text-align:center;padding:.35rem 0 1rem}.crown{font-size:42px;color:var(--gold);filter:drop-shadow(0 0 13px #c9953e)}
+.brand{font-family:'Cinzel',Georgia,serif;font-size:clamp(2rem,6vw,3.35rem);font-weight:800;letter-spacing:4px;color:#f7dfa5;text-shadow:0 4px 24px #9a6d25}
+.sub{letter-spacing:2px;color:#d4c29a;font-size:10px}
+.panel{background:linear-gradient(145deg,rgba(53,41,24,.97),rgba(19,16,12,.98));border:1px solid #88672f;border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.secret{background:radial-gradient(circle at 50% 10%,#76531d,#21190e 75%);border:1px solid #e4c16f;border-radius:22px;padding:22px;text-align:center;box-shadow:0 0 30px rgba(207,164,76,.16)}
+.secret .role{font:clamp(2rem,6vw,2.7rem) 'Cinzel',Georgia,serif;color:#ffe5a8;letter-spacing:2px}.secret .pts{font-size:20px;color:#fff4d6;font-weight:800}
+div.stButton>button{border-radius:14px;border:1px solid #d5ad5b;background:linear-gradient(120deg,#9c7026,#f5d994);color:#211708;font-weight:800;min-height:2.7rem}
+div.stButton>button:hover{border-color:#fff0bd;box-shadow:0 0 18px rgba(230,190,103,.3);color:#130e06}
+div[data-testid="stMetric"]{background:#211b12;border:1px solid #69512a;padding:12px;border-radius:14px}
+div[data-testid="stTabs"] button{color:#f1d38b}
+.live-alert{position:sticky;top:0.35rem;z-index:999;background:linear-gradient(110deg,#40280d,#21170d 70%);border:1px solid #e0ad4d;border-left:6px solid #f0bd56;border-radius:18px;padding:15px 17px;margin:10px 0 16px;box-shadow:0 8px 26px #0008}
+.live-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#e9bd67}.live-title{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.25rem,3vw,1.8rem);font-weight:800;color:#ffe2a0;margin:4px 0}.live-body{color:#f5e8ca;font-size:14px}.live-next{color:#f4d58d;font-weight:800;margin-top:8px}
+.player-card{background:linear-gradient(145deg,#2d2418,#17130e);border:1px solid #75582d;border-radius:17px;padding:12px 10px;text-align:center;min-height:132px;box-shadow:0 7px 18px #0005;margin-bottom:8px}
+.avatar{width:48px;height:48px;border-radius:50%;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(145deg,#f3d58e,#8b5d1e);border:2px solid #ffe4a5;color:#211708;font-weight:900}
+.player-name{font-weight:800;color:#fff0ce;font-size:14px;overflow-wrap:anywhere}.player-meta{font-size:11px;color:#c8b994;margin-top:4px}.player-tag{display:inline-block;border-radius:20px;padding:3px 8px;margin-top:6px;background:#574019;color:#ffe1a0;font-size:10px;font-weight:800}.player-card.active{border:2px solid #f4ca68;box-shadow:0 0 18px #c18a3655}.player-card.you{background:linear-gradient(145deg,#3a2b13,#21170d)}
+.role-tile{background:linear-gradient(145deg,#302314,#17120c);border:1px solid #8b682f;border-radius:15px;padding:12px;text-align:center;min-height:88px}.role-icon{font-size:25px}.role-name{font-weight:800;color:#f7dda4}.role-points{font-size:12px;color:#c8b994}
+.chat-bubble{background:#211a12;border:1px solid #594324;border-radius:13px;padding:9px 12px;margin:6px 0}.chat-name{color:#f3d58d;font-weight:800;font-size:12px}.chat-time{color:#a99570;font-size:10px;float:right}.chat-text{color:#f7efdf;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.small-muted{color:#bfae8a;font-size:12px}hr{border-color:#594526}footer{visibility:hidden}
+@media(max-width:640px){.block-container{padding-left:.8rem;padding-right:.8rem}.player-card{min-height:122px;padding:9px 5px}.avatar{width:42px;height:42px}}
 </style>
-<div class="hero"><div class="crown">♛</div><div class="brand">SRINI'S COURT</div><div class="sub">THE ROYAL SECRET IDENTITY GAME</div></div>
+<div class="hero"><div class="crown">♛</div><div class="brand">SRINI'S COURT</div><div class="sub">👑 THE ROYAL SECRET IDENTITY GAME 👑</div></div>
 """, unsafe_allow_html=True)
 
 @contextmanager
@@ -98,9 +103,55 @@ def ordered(room):
     return sorted(chosen,key=lambda n:POINTS[n],reverse=True)
 def set_notice(msg, kind="info"):
     st.session_state.notice=(msg,kind)
+ROLE_ICONS = {"King":"👑","Queen":"👸","Minister":"🎖️","Soldier":"⚔️","Postman":"📯","Milkman":"🥛","Workman":"🛠️","Servant":"🗝️","Police":"🚔","Thief":"🥷"}
+AVATARS = ["🦁","🦊","🐯","🐼","🐺","🦅","🐻","🐸","🐵","🐲"]
+def initials(name):
+    bits=[x for x in name.split() if x]
+    return "".join(x[0].upper() for x in bits[:2]) or "?"
+def event_style(message):
+    low=message.lower()
+    if "wrong guess" in low or "exchange" in low: return "⚡", "CHARACTER EXCHANGE", "#f2bd62"
+    if "correct guess" in low: return "🎯", "CORRECT IDENTIFICATION", "#83d6a2"
+    if "game has begun" in low: return "👑", "THE GAME HAS BEGUN", "#f2d58d"
+    if "joined" in low: return "✨", "NEW PLAYER JOINED", "#8ecbff"
+    if "created" in low: return "🏰", "COURT CREATED", "#f2d58d"
+    return "🔔", "COURT UPDATE", "#f2d58d"
+def show_live_alert(events, active):
+    if not events: return
+    ev=events[0]
+    icon,title,_=event_style(ev["message"])
+    message=html.escape(ev["message"])
+    next_line=f"▶ NEXT TURN: {html.escape(active['name'])}" if active else ("🏆 ROUND COMPLETE" if "complete" in ev["message"].lower() else "")
+    st.markdown(f'''<div class="live-alert"><div class="live-kicker">{icon} LIVE COURT NOTIFICATION · {title}</div><div class="live-title">{message}</div><div class="live-next">{next_line}</div></div>''', unsafe_allow_html=True)
+    # A brief toast is shown once per browser session for each new event; the alert above stays visible.
+    seen=st.session_state.get("last_alert_event_id")
+    if seen != ev["id"]:
+        st.toast(ev["message"], icon=icon)
+        st.session_state.last_alert_event_id=ev["id"]
+def render_player_cards(players, me, active, host_id):
+    st.markdown("### 🧑‍🤝‍🧑 Court Members")
+    cols=st.columns(2 if len(players)>4 else min(4,max(1,len(players))))
+    for i,p in enumerate(players):
+        is_me=p["id"]==me["id"]; is_active=bool(active and p["id"]==active["id"])
+        tag="YOUR PROFILE" if is_me else ("👑 HOST" if p["id"]==host_id else ("⚡ PLAYING" if is_active else "IN COURT"))
+        if is_me and is_active: tag="⚡ YOUR TURN"
+        avatar=initials(p["name"])
+        role_icon="👑" if p["id"]==host_id else AVATARS[i%len(AVATARS)]
+        card_class="player-card"+(" active" if is_active else "")+(" you" if is_me else "")
+        with cols[i%len(cols)]:
+            st.markdown(f'''<div class="{card_class}"><div class="avatar">{role_icon if not is_me else avatar}</div><div class="player-name">{html.escape(p['name'])}{' · YOU' if is_me else ''}</div><div class="player-meta">⭐ {p['points']:,} pts</div><div class="player-tag">{tag}</div></div>''',unsafe_allow_html=True)
+
+def render_role_tiles(order):
+    st.markdown("### 🎭 Characters in this game")
+    cols=st.columns(2 if len(order)>5 else min(5,len(order)))
+    for i,role in enumerate(order):
+        with cols[i%len(cols)]:
+            st.markdown(f'''<div class="role-tile"><div class="role-icon">{ROLE_ICONS.get(role,'🎭')}</div><div class="role-name">{role}</div><div class="role-points">{POINTS[role]:,} pts</div></div>''',unsafe_allow_html=True)
+
 def show_notice():
-    if st.session_state.get("notice"):
-        msg,kind=st.session_state.notice
+    notice=st.session_state.pop("notice",None)
+    if notice:
+        msg,kind=notice
         getattr(st,kind if kind in ("success","error","warning","info") else "info")(msg)
 
 def create_room(name, expected, selected):
@@ -232,29 +283,31 @@ def reset_session():
 
 show_notice()
 if "room" not in st.session_state:
-    create_tab, join_tab = st.tabs(["♛ Create a court","⚔ Join a court"])
+    st.markdown('<div class="panel">✨ Create a private court or join your friends with a room code.</div>',unsafe_allow_html=True)
+    create_tab, join_tab = st.tabs(["👑 CREATE", "⚔️ JOIN"])
     with create_tab:
-        name=st.text_input("Your name",key="host_name",max_chars=24)
-        count=st.selectbox("Number of players",range(1,11),index=4)
-        st.caption("Select exactly the same number of unique characters. They will be sorted by points automatically.")
+        name=st.text_input("🧑 Your name",key="host_name",max_chars=24,placeholder="Enter your player name")
+        count=st.selectbox("👥 Players",range(1,11),index=4)
+        st.markdown("### 🎭 Choose the characters")
+        st.caption(f"Select {count} unique characters. Their order is based on points.")
         selected=[]
         cols=st.columns(2)
         for i,(role,pts) in enumerate(CHARS):
             with cols[i%2]:
-                if st.checkbox(f"{role} — {pts:,} pts",key=f"char_{role}"):
+                if st.checkbox(f"{ROLE_ICONS.get(role,'🎭')}  {role}  ·  {pts:,}",key=f"char_{role}"):
                     selected.append(role)
-        if st.button("♛ Create SRINI'S COURT",use_container_width=True):
-            if not clean_name(name): st.error("Enter your name.")
-            elif len(selected)!=count: st.error(f"Select exactly {count} characters. You selected {len(selected)}.")
+        st.progress(min(len(selected)/count,1.0),text=f"{len(selected)} / {count} characters selected")
+        if st.button("👑 CREATE COURT",use_container_width=True):
+            if not clean_name(name): st.error("Enter your name to continue.")
+            elif len(selected)!=count: st.error(f"Choose exactly {count} characters.")
             else:
-                create_room(clean_name(name),count,selected)
-                st.rerun()
+                create_room(clean_name(name),count,selected); st.rerun()
     with join_tab:
-        jname=st.text_input("Your name",key="join_name",max_chars=24)
-        code=st.text_input("Room code",max_chars=6).strip().upper()
-        if st.button("⚔ Enter the court",use_container_width=True):
+        jname=st.text_input("🧑 Your name",key="join_name",max_chars=24,placeholder="Enter your player name")
+        code=st.text_input("🔑 Room code",max_chars=6,placeholder="6-digit code").strip().upper()
+        if st.button("⚔️ JOIN COURT",use_container_width=True):
             try:
-                if not clean_name(jname): raise ValueError("Enter your name.")
+                if not clean_name(jname): raise ValueError("Enter your name to continue.")
                 join_room(code,clean_name(jname)); st.rerun()
             except Exception as e: st.error(str(e))
     st.stop()
@@ -262,96 +315,90 @@ if "room" not in st.session_state:
 code=st.session_state.room; token=st.session_state.token
 data=fetch_state(code,token)
 if not data:
-    st.error("Your player session is invalid or this room no longer exists.")
-    if st.button("Return to home"): reset_session(); st.rerun()
+    st.error("Player session unavailable.")
+    if st.button("🏠 HOME"): reset_session(); st.rerun()
     st.stop()
 room,me,players,order,active,target_role,events=data
-st.markdown('<div class="panel">',unsafe_allow_html=True)
-st.caption("ROOM CODE")
-st.markdown(f"## `{code}`")
-st.caption(f"Share this code with your friends · {len(players)}/{room['expected']} joined")
-st.markdown('</div>',unsafe_allow_html=True)
+# Compact room header
+head1,head2=st.columns([2,1])
+with head1:
+    st.markdown(f"### 🏰 ROOM  `{code}`")
+    st.caption(f"👥 {len(players)} / {room['expected']} players")
+with head2:
+    st.markdown(f"<div style='text-align:right;color:#f4d58d;font-weight:900;padding-top:10px'> {'🟢 LIVE' if room['status']=='active' else ('🏆 FINISHED' if room['status']=='finished' else '🕯️ LOBBY')}</div>",unsafe_allow_html=True)
+if events:
+    show_live_alert(events,active)
+
+render_player_cards(players,me,active,room["host_id"])
 
 if room["status"]=="lobby":
-    st.subheader("♛ The Royal Court")
-    for p in players:
-        st.write(("♛ " if p["id"]==room["host_id"] else "• ")+p["name"]+(" (You)" if p["id"]==me["id"] else ""))
-    st.caption("Selected character order: "+" → ".join(order))
+    render_role_tiles(order)
     if me["id"]==room["host_id"]:
-        if st.button("👑 Begin the royal game",use_container_width=True):
-            try: start_game(code,me); st.rerun()
-            except Exception as e: st.error(str(e))
-    else: st.info("Waiting for the room creator to start.")
+        if len(players)==room["expected"] and len(players)>=2:
+            if st.button("👑 START THE GAME",use_container_width=True):
+                try: start_game(code,me); st.rerun()
+                except Exception as e: st.error(str(e))
+        else:
+            st.info(f"⏳ Waiting for players · {len(players)}/{room['expected']}")
+    else:
+        st.info("🕯️ Waiting for the host to begin.")
 else:
-    st.markdown('<div class="panel secret">',unsafe_allow_html=True)
-    st.caption("YOUR SECRET CHARACTER")
-    st.markdown(f'<div class="role">{me["role"]}</div><div class="pts">{POINTS[me["role"]]:,} points</div>',unsafe_allow_html=True)
-    st.markdown('</div>',unsafe_allow_html=True)
+    st.markdown(f'''<div class="secret"><div style="font-size:12px;letter-spacing:2px;color:#e6c982">🔐 YOUR SECRET CHARACTER</div><div class="role">{ROLE_ICONS.get(me['role'],'🎭')} {html.escape(me['role'])}</div><div class="pts">⭐ {POINTS[me['role']]:,} POINTS</div></div>''',unsafe_allow_html=True)
     if room["status"]=="finished":
-        st.success("🏆 Game complete! The final selected character was correctly identified.")
+        st.markdown('<div class="live-alert"><div class="live-title">🏆 COURT COMPLETE!</div><div class="live-body">The final character was correctly identified.</div></div>',unsafe_allow_html=True)
     elif active and active["id"]==me["id"]:
-        st.success(f"Your turn! Find **{target_role}**.")
-        st.caption("Your target is the next selected character in highest-to-lowest point order.")
-        if st.button("✋ I am ready — show players",use_container_width=True):
-            st.session_state.show_guesses=True
+        st.markdown(f"### 🎯 YOUR TURN · Find {ROLE_ICONS.get(target_role,'🎭')} **{target_role}**")
+        st.caption("Choose the player you think holds this character.")
+        if st.button("👀 SHOW PLAYERS TO GUESS",use_container_width=True): st.session_state.show_guesses=True
         if st.session_state.get("show_guesses"):
-            st.subheader("Who do you think holds "+target_role+"?")
+            guess_cols=st.columns(2 if len(players)>4 else min(3,max(1,len(players)-1)))
+            ix=0
             for p in players:
                 if p["id"]!=me["id"]:
-                    if st.button("Guess: "+p["name"],key="guess_"+p["id"],use_container_width=True):
-                        try:
-                            ok,msg=guess(code,me,p["id"]); st.session_state.show_guesses=False
-                            set_notice(msg,"success" if ok else "warning"); st.rerun()
-                        except Exception as e: st.error(str(e))
+                    with guess_cols[ix%len(guess_cols)]:
+                        if st.button(f"🎭 {p['name']}",key="guess_"+p["id"],use_container_width=True):
+                            try:
+                                ok,msg=guess(code,me,p["id"]); st.session_state.show_guesses=False
+                                st.rerun()
+                            except Exception as e: st.error(str(e))
+                    ix+=1
     else:
-        st.info(f"Waiting for {active['name'] if active else 'the next player'} to guess.")
-        st.caption("Keep your character secret. Do not show your screen to other players.")
+        st.markdown(f"<div class='panel' style='text-align:center'><div style='font-size:28px'>⏳</div><b style='color:#f4d58d'>WAITING FOR {html.escape(active['name'] if active else 'NEXT PLAYER').upper()}</b><div class='small-muted'>Your turn will appear here automatically.</div></div>",unsafe_allow_html=True)
 
+# Chat is visually compact and starts empty in every new game; removed at game completion.
 st.divider()
-st.subheader("💬 Live Court Chat")
-if room["status"] == "finished":
-    st.info("This game's chat history has been deleted. A new game will start with an empty chat.")
-else:
-    with st.form("court_chat_form", clear_on_submit=True):
-        chat_text = st.text_input("Message to all players", max_chars=500, placeholder="Write a message to the court…")
-        send_clicked = st.form_submit_button("Send message", use_container_width=True)
-    if send_clicked:
-        try:
-            send_chat(code, me, chat_text)
-            st.rerun()
-        except Exception as e:
-            st.error(str(e))
-    chat_items = get_chat(code)
-    if chat_items:
-        for item in chat_items:
-            stamp = time.strftime("%H:%M", time.localtime(item["created_at"]))
-            st.markdown(
-                f'<div class="activity"><b>{html.escape(item["player_name"])}</b> '
-                f'<span style="color:#b9a77f;font-size:11px">{stamp}</span><br>'
-                f'{html.escape(item["message"])}</div>',
-                unsafe_allow_html=True
-            )
+with st.expander("💬 LIVE COURT CHAT",expanded=True):
+    if room["status"]=="finished":
+        st.caption("🧹 Round complete · Chat cleared")
     else:
-        st.caption("No messages yet. Start the conversation!")
+        with st.form("court_chat_form",clear_on_submit=True):
+            chat_text=st.text_input("",max_chars=500,placeholder="💬 Message everyone…",label_visibility="collapsed")
+            send_clicked=st.form_submit_button("➤ SEND",use_container_width=True)
+        if send_clicked:
+            try: send_chat(code,me,chat_text); st.rerun()
+            except Exception as e: st.error(str(e))
+        chat_items=get_chat(code)
+        if chat_items:
+            for item in chat_items:
+                stamp=time.strftime("%H:%M",time.localtime(item["created_at"]))
+                st.markdown(f'''<div class="chat-bubble"><span class="chat-name">{html.escape(item['player_name'])}</span><span class="chat-time">{stamp}</span><div class="chat-text">{html.escape(item['message'])}</div></div>''',unsafe_allow_html=True)
+        else: st.caption("👋 Be the first to say hello!")
 
-st.divider()
-st.subheader("📜 Court Chronicle")
-st.caption("Recent public game events. Secret character identities are never shown here.")
-if events:
+# Detailed log is hidden by default: latest update is always visible above.
+with st.expander("📜 Match history",expanded=False):
     for ev in events:
-        st.markdown(f'<div class="activity">{html.escape(ev["message"])}</div>', unsafe_allow_html=True)
-else:
-    st.caption("The court is waiting for its first event.")
+        icon,_,_=event_style(ev["message"])
+        st.markdown(f"{icon} {html.escape(ev['message'])}")
 
 st.divider()
-st.subheader("🏆 Royal leaderboard")
-for rank,p in enumerate(sorted(players,key=lambda x:(-x["points"],x["joined_at"])),1):
-    cols=st.columns([0.7,3,1.5])
-    cols[0].write(f"**{rank}.**")
-    cols[1].write(p["name"]+(" *(You)*" if p["id"]==me["id"] else ""))
-    cols[2].write(f"**{p['points']:,}**")
-st.caption("Only your own secret character is shown to your account. Other players' roles remain private.")
-with st.expander("Leave this game"):
-    st.warning("Leaving this screen clears your local session. Your player remains in the room until the game ends.")
-    if st.button("Return to home"):
-        reset_session(); st.rerun()
+st.markdown("### 🏆 SCOREBOARD")
+ranked=sorted(players,key=lambda x:(-x["points"],x["joined_at"]))
+score_cols=st.columns(2 if len(ranked)>4 else min(4,len(ranked)))
+for rank,p in enumerate(ranked,1):
+    with score_cols[(rank-1)%len(score_cols)]:
+        st.markdown(f'''<div class="role-tile"><div style="font-size:12px;color:#c8b994">#{rank} {'· YOU' if p['id']==me['id'] else ''}</div><div style="font-size:16px;font-weight:900;color:#ffe2a0">{html.escape(p['name'])}</div><div style="font-size:20px;font-weight:900;color:#fff">⭐ {p['points']:,}</div></div>''',unsafe_allow_html=True)
+
+with st.expander("⚙️ OPTIONS"):
+    st.caption("🟢 Live updates every 2 seconds")
+    st.caption("🔒 Secret characters stay private")
+    if st.button("🏠 LEAVE COURT",use_container_width=True): reset_session(); st.rerun()
