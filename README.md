@@ -1,55 +1,37 @@
-# SRINI'S COURT — Colourful multiplayer game
+# SRINI'S COURT — Dark Royal Interactive Build
 
-A free-to-code Streamlit/Python project that preserves the original secret-character game rules and adds a progressively expandable social/entertainment layer.
+A free-to-deploy Streamlit/Python multiplayer secret-character game. The established character values, random role shuffle, correct-guess scoring, wrong-guess character exchange and turn hand-off are retained.
 
-## Included in this build (working features)
+## Included in this build
 
-- Original game engine: host creates a room, selects exactly the chosen number of unique characters, players join by code, roles are shuffled at game start, and each player sees only their own secret role.
-- Original scoring and turn rules are unchanged: correct identification awards the active player the points of their current character; the identified player becomes active; a wrong guess exchanges the two characters and the guessed player becomes active; identifying the final selected character completes the game.
-- Automatic refresh every 2 seconds, sticky live court alert, toast notification and collapsed match history.
-- Player profile studio: public nickname, avatar, profile accent colour and status.
-- Player cards with avatar, points, host/current-turn markers and approximate online presence.
-- Shared emoji reaction arena, wave and group cheer.
-- Sound cue (short generated fanfare tone; playback depends on browser/device audio settings).
-- Shared sticker wall (temporary per room/game).
-- Friendly winner predictions, hidden until the game finishes; predictions never affect scores or gameplay.
-- Quick chat messages and live room chat. Chat history is deleted when the game completes and is cleared again when a new game is started.
-- Shared social activity pulse, visual scoreboard and end-game celebration.
+- Dark royal purple/black interface with high-contrast gold text, clear labels, compact icons and responsive player cards.
+- Animated entrance cards, active-turn glow, sticky live event banner, suspense timer, floating reactions and animated court effects.
+- Correct guess: gold celebration with falling flower/petal effects. Incorrect guess: red alert and character-exchange warning. Low time: red flashing timer; timeout: red notification and warning sound.
+- 60 seconds for King/Queen and 20 seconds for every other character. When the clock expires, the active player loses 5 points once for that turn. The player may still guess in overtime; submitting a guess immediately ends that turn and starts the next player's timer. Timeout does not change roles or transfer the turn.
+- Shared event sound cues for game start, correct/incorrect guesses, victory, timeout, chat messages, reactions and stickers. Every connected session attempts to play the matching cue locally; no separate soundboard or manual play buttons.
+- Profile nickname, avatar, accent, status and optional photo. Profile is retained against the player's room identity, so rejoining the same room using the same player name restores the profile.
+- Live player court, chat, message reactions, typing presence, sticker wall, scoreboard and winner celebration.
+
+## Timeout rule
+
+The 5-point deduction is applied once per turn when the initial timer expires. The active player remains allowed to make a guess; the timer is shown as overtime. No role swap or turn hand-off occurs merely because the timer reaches zero.
 
 ## Run locally
 
 ```bash
 python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# macOS/Linux:
-source .venv/bin/activate
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Deploy on Streamlit Community Cloud
+## Deploy
 
-1. Upload `app.py` and `requirements.txt` to the root of your GitHub repository.
-2. Select the branch that actually exists (normally `main`).
-3. Set Main file path to `app.py`.
-4. Deploy and share the app URL.
+Extract the ZIP and upload `app.py`, `requirements.txt`, and `README.md` to the root of the existing GitHub repository. Commit, then check Streamlit Community Cloud uses the actual repository branch (usually `main`) and main file path `app.py`.
 
-## Important hosting limitations
+## Important limitations
 
-This build uses SQLite on the app's local filesystem. Streamlit Community Cloud can restart or recycle an app, and local SQLite data may be lost. The free hosting tier is not a guarantee of always-on availability or durable multiplayer storage. Uptime monitoring does not guarantee that the app stays awake. For reliable public multiplayer, the storage/realtime layer will eventually need a durable free-tier-compatible host or a self-hosted server. Do not use this prototype for sensitive personal information.
-
-## Feature rollout approach
-
-See `FEATURE_ROADMAP.md` for the complete 60-item catalogue and staged rollout. The roadmap deliberately distinguishes features that are working in this build from features planned for later releases. Some ideas (voice chat, true freehand shared canvas, advanced highlight video, persistent cross-game Hall of Fame) require additional implementation and/or hosting capabilities and are not claimed as completed here.
-
-## Safety and privacy notes
-
-- Secret roles are not rendered in other players' profile cards or the public activity feed.
-- Predictions are entertainment only and do not change the result.
-- Chat, reactions and sticker-wall entries are temporary room content; chat and the temporary social wall are cleared when the game completes.
-- Public nicknames should not contain private or sensitive information.
-
-
-### Phase 2 social features
-The Phase 2 build includes animated floating emoji reactions, targeted player waves, per-message emoji reactions, live typing indicators, and a six-cue shared soundboard. Sound cue announcements sync through the room database; because browsers block autoplay, each player taps “PLAY LATEST CUE HERE” to hear the cue locally. These features are social-only and do not change character assignment, turns, scoring, or win conditions.
+- Sounds are generated locally from shared event records. Modern browsers may block autoplay until a user has interacted with the page; the app cannot override browser permission settings.
+- The court is a perspective/3D-inspired web layout, not a full VR/WebXR headset application.
+- Profiles persist while the same SQLite database and room/player records remain available. Streamlit Community Cloud local files can be lost after restarts/redeployments; UptimeRobot does not guarantee durable storage.
